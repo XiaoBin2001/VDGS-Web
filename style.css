@@ -243,6 +243,9 @@ tr.ours th,tr.ours strong {color:var(--blue)}
   .table-scroll th small,thead th {font-size:11px}
   .table-scroll tbody th {white-space:normal;line-height:1.32}
 }
+@media(max-width:390px){
+  .resource-buttons .button {padding-inline:8px;gap:6px;white-space:nowrap}
+}
 @media(max-width:360px){
   .shell,.nav-shell {width:calc(100% - 28px)}
   .nav-shell nav {font-size:12px;gap:6px}

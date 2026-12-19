@@ -1,6 +1,6 @@
 # VDGS project page
 
-[简体中文](README.zh-CN.md) · [OpenReview](https://openreview.net/forum?id=5kyGbB44F3)
+[简体中文](README.zh-CN.md) · [Project page](https://xiaobin2001.github.io/VDGS-Web/) · [OpenReview](https://openreview.net/forum?id=5kyGbB44F3) · [GitHub](https://github.com/XiaoBin2001/VDGS)
 
 **VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification**  
 Xiaobin Deng, Changyu Diao, Min Li, Duanqing Xu · ICLR 2027
