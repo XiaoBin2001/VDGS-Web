@@ -1,0 +1,125 @@
+{
+  "title": "VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification",
+  "publication": "ICLR 2027",
+  "authors": [
+    "Xiaobin Deng",
+    "Changyu Diao",
+    "Min Li",
+    "Duanqing Xu"
+  ],
+  "openreview": "https://openreview.net/forum?id=5kyGbB44F3",
+  "figures": [
+    {
+      "figure": 1,
+      "file": "assets/figures/virtual-densification.svg",
+      "description": "Original drawing. The page presents the two examples and score computation as separate panels."
+    },
+    {
+      "figure": 2,
+      "file": "assets/figures/comparison.png",
+      "description": "Original complete-system comparison. The interactive viewer uses the source PNGs for the full ground truth and each native crop. The paper figure enlarges all crops with bicubic interpolation. The viewer scales them in the browser with identical display settings.",
+      "path": "assets/views/{scene}/{key}.png",
+      "keys": {
+        "location": "Full ground truth",
+        "GT": "Ground truth",
+        "VDGS": "VDGS",
+        "FastGS": "FastGS",
+        "DashGS": "DashGaussian",
+        "MiniGS2": "Mini-Splatting2",
+        "SADGS": "SAD-GS",
+        "TamingGS": "Taming-3DGS"
+      },
+      "format": "Original size in pixels [width, height]. Crop [left, top, width, height] in pixels from the upper left.",
+      "views": {
+        "garden": {
+          "image": "DSC07964.JPG",
+          "size": [
+            1297,
+            840
+          ],
+          "crop": [
+            402,
+            35,
+            101,
+            81
+          ]
+        },
+        "room": {
+          "image": "DSCF4947.JPG",
+          "size": [
+            1557,
+            1038
+          ],
+          "crop": [
+            1236,
+            371,
+            125,
+            100
+          ]
+        },
+        "train": {
+          "image": "00129.jpg",
+          "size": [
+            980,
+            545
+          ],
+          "crop": [
+            260,
+            85,
+            65,
+            52
+          ]
+        },
+        "playroom": {
+          "image": "DSC05797.jpg",
+          "size": [
+            1264,
+            832
+          ],
+          "crop": [
+            1094,
+            167,
+            100,
+            80
+          ]
+        }
+      }
+    }
+  ],
+  "study_protocols": {
+    "Controlled ablations": "20,000 training iterations, growth stops at 12,000, 300K–600K scene budgets, GNS disabled. Protected Parent ABS timing includes per-window logging.",
+    "Interactive examples": "The one-view score and the ten-sample visibility example use illustrative inputs."
+  },
+  "experiments": [
+    {
+      "topic": "Complete systems",
+      "dataset": "Mip-NeRF 360",
+      "description": "Complete systems. Equal-weight mean of nine scenes on an RTX 4090."
+    },
+    {
+      "topic": "Densification decisions",
+      "dataset": "Mip-NeRF 360",
+      "description": "Nine-scene Mip-NeRF 360 mean under matched growth budgets. SteepGS uses its own split geometry. Other rows use long-axis splitting."
+    },
+    {
+      "topic": "Parent and two-sided scores",
+      "dataset": "Mip-NeRF 360",
+      "description": "Nine-scene means with shared nomination. Parent scores use visible samples. Mean HC uses samples with valid two-sided evidence."
+    },
+    {
+      "topic": "Window accumulation",
+      "dataset": "Mip-NeRF 360",
+      "description": "Nine-scene means. The first group compares aggregation without safeguards. The second group shares demand protection and deficit filling, with the HC reference fixed in advance."
+    },
+    {
+      "topic": "Probe schedule",
+      "dataset": "Mip-NeRF 360",
+      "description": "Equal-weight mean of Bicycle, Stump and Kitchen. Each column group uses both safeguards. Split distance 0.45. Each nonempty window has the probe count shown."
+    },
+    {
+      "topic": "Multi-view support",
+      "dataset": "Mip-NeRF 360",
+      "description": "Bicycle, 600K cap, 20K iterations, LAS, 25 test views. EAS changes pixel weights. FastGS changes the threshold on the floored mean high-error pixel contribution count over ten scoring views."
+    }
+  ]
+}

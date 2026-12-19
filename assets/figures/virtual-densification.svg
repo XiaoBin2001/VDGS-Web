@@ -1,0 +1,142 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="680" viewBox="0 0 1800 680" role="img" aria-labelledby="title desc">
+  <title id="title">VDGS: same demand, different ability to exploit split freedom</title>
+  <desc id="desc">The upper insight compares two parents with the same optimization demand and the same prescribed long-axis split. A spatially mixed response offers little distinct freedom, while a split-aligned response can support different roles. Colors denote response roles, not RGB or literal child initialization. The lower method constructs two virtual domains, measures bilateral update strength H and net-direction gap C, combines them into a per-view score, and aggregates scalar scores across views into S.</desc>
+  <defs>
+    <marker id="arrow-143B61" markerWidth="17" markerHeight="17" refX="8.5" refY="8.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L16,8.5 L1,16 L5,8.5 Z" fill="#143B61" />
+    </marker>
+    <marker id="arrow-2E86BE" markerWidth="17" markerHeight="17" refX="8.5" refY="8.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L16,8.5 L1,16 L5,8.5 Z" fill="#2E86BE" />
+    </marker>
+    <marker id="arrow-159B91" markerWidth="17" markerHeight="17" refX="8.5" refY="8.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L16,8.5 L1,16 L5,8.5 Z" fill="#159B91" />
+    </marker>
+    <marker id="arrow-EA8A43" markerWidth="17" markerHeight="17" refX="8.5" refY="8.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L16,8.5 L1,16 L5,8.5 Z" fill="#EA8A43" />
+    </marker>
+    <marker id="arrow-53A575" markerWidth="17" markerHeight="17" refX="8.5" refY="8.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L16,8.5 L1,16 L5,8.5 Z" fill="#53A575" />
+    </marker>
+    <radialGradient id="green-role" cx="46%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#D7EADB" />
+      <stop offset="100%" stop-color="#ACD4B6" />
+    </radialGradient>
+    <radialGradient id="warm-role" cx="44%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#F0D8AC" />
+      <stop offset="100%" stop-color="#DDB776" />
+    </radialGradient>
+    <radialGradient id="cool-role" cx="44%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#C8DEE2" />
+      <stop offset="100%" stop-color="#83B3C1" />
+    </radialGradient>
+    <filter id="response-blur" x="-15%" y="-22%" width="130%" height="144%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8" />
+    </filter>
+    <clipPath id="insight-a-clip">
+      <ellipse cx="330" cy="220" rx="132" ry="72" fill="white" stroke="#7894A8" stroke-width="3.5" />
+    </clipPath>
+    <clipPath id="insight-b-clip">
+      <ellipse cx="1190" cy="220" rx="132" ry="72" fill="white" stroke="#7894A8" stroke-width="3.5" />
+    </clipPath>
+    <clipPath id="virtual-clip">
+      <ellipse cx="360" cy="735" rx="170" ry="110" fill="white" stroke="#7894A8" stroke-width="3.5" />
+    </clipPath>
+  </defs>
+  <rect x="0" y="0" width="1800" height="680" rx="0" fill="white" stroke="none" />
+  <rect x="57" y="38" width="6" height="35" rx="3" fill="#159B91" stroke="none" />
+  <text x="78" y="67" fill="#143B61" font-size="35" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="start">Same demand · same split · different split potential</text>
+  <g transform="translate(0 -65)">
+    <ellipse cx="330" cy="220" rx="132" ry="72" fill="#D9ECDD" stroke="none" stroke-width="3.5" />
+    <g clip-path="url(#insight-a-clip)" filter="url(#response-blur)">
+      <path d="M188,177 C248,262 329,157 472,216" stroke="#A4CCAC" stroke-width="48" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M187,260 C255,177 349,292 474,224" stroke="#7FB48D" stroke-width="50" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.86" />
+      <path d="M218,293 C276,237 357,165 455,188" stroke="#B2D5B8" stroke-width="42" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+      <path d="M186,204 C265,283 371,180 474,278" stroke="#91C29B" stroke-width="45" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.86" />
+      <path d="M202,278 C269,213 343,302 473,245" stroke="#72AC82" stroke-width="42" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+    </g>
+    <ellipse cx="330" cy="220" rx="132" ry="72" fill="none" stroke="#7894A8" stroke-width="3.5" data-role="response-parent" />
+    <line x1="330" y1="157" x2="330" y2="283" stroke="#143B61" stroke-width="3.1" stroke-linecap="round" stroke-dasharray="7 7" opacity="0.7" />
+    <path d="M478,220 L535,220" stroke="#143B61" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-143B61)" stroke-dasharray="6 6" opacity="0.58" />
+    <ellipse cx="595" cy="220" rx="53" ry="37" fill="url(#green-role)" stroke="#53A575" stroke-width="3.5" data-role="ghost-child" stroke-dasharray="8 6" opacity="0.62" />
+    <ellipse cx="681" cy="220" rx="53" ry="37" fill="url(#green-role)" stroke="#53A575" stroke-width="3.5" data-role="ghost-child" stroke-dasharray="8 6" opacity="0.62" />
+    <text x="638" y="290" fill="#143B61" font-size="29" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle">low potential</text>
+    <ellipse cx="1190" cy="220" rx="132" ry="72" fill="#F3F4F2" stroke="none" stroke-width="3.5" />
+    <g clip-path="url(#insight-b-clip)" filter="url(#response-blur)">
+      <rect x="1055" y="143" width="135" height="154" rx="0" fill="#E2BD7D" stroke="none" />
+      <rect x="1190" y="143" width="135" height="154" rx="0" fill="#88B8C7" stroke="none" />
+    </g>
+    <ellipse cx="1190" cy="220" rx="132" ry="72" fill="none" stroke="#7894A8" stroke-width="3.5" data-role="response-parent" />
+    <line x1="1190" y1="157" x2="1190" y2="283" stroke="#143B61" stroke-width="3.1" stroke-linecap="round" stroke-dasharray="7 7" opacity="0.7" />
+    <path d="M1338,220 L1395,220" stroke="#159B91" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-159B91)" stroke-dasharray="7 6" opacity="0.85" />
+    <ellipse cx="1455" cy="220" rx="53" ry="37" fill="url(#warm-role)" stroke="#D3A05C" stroke-width="3.5" data-role="ghost-child" stroke-dasharray="8 6" opacity="0.67" />
+    <ellipse cx="1541" cy="220" rx="53" ry="37" fill="url(#cool-role)" stroke="#609AAF" stroke-width="3.5" data-role="ghost-child" stroke-dasharray="8 6" opacity="0.67" />
+    <text x="1498" y="290" fill="#159B91" font-size="29" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle">high potential</text>
+  </g>
+  <line x1="36" y1="255" x2="1764" y2="255" stroke="#9EBBCB" stroke-width="3" stroke-linecap="round" />
+  <rect x="57" y="269" width="6" height="35" rx="3" fill="#159B91" stroke="none" />
+  <text x="78" y="298" fill="#143B61" font-size="35" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="start">Virtual evaluation of a prescribed split</text>
+  <g transform="translate(0 -205)">
+    <text x="645" y="565" fill="#143B61" font-size="29" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle">Derive H and C from virtual domains</text>
+    <text x="1420" y="565" fill="#143B61" font-size="29" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle">Score and multi-view sum</text>
+    <line x1="1120" y1="590" x2="1120" y2="865" stroke="#B7CCD7" stroke-width="2.6" stroke-linecap="round" />
+    <g clip-path="url(#virtual-clip)">
+      <rect x="188" y="623" width="172" height="224" rx="0" fill="#FBE7D2" stroke="none" />
+      <rect x="360" y="623" width="172" height="224" rx="0" fill="#DDEEF8" stroke="none" />
+    </g>
+    <ellipse cx="360" cy="735" rx="170" ry="110" fill="none" stroke="#7894A8" stroke-width="3.5" data-role="virtual-parent" />
+    <line x1="360" y1="635" x2="360" y2="835" stroke="#143B61" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7" opacity="0.65" />
+    <line x1="236" y1="735" x2="484" y2="735" stroke="#143B61" stroke-width="2.6" stroke-linecap="round" opacity="0.42" />
+    <line x1="278" y1="735" x2="294" y2="735" stroke="#143B61" stroke-width="3" stroke-linecap="round" />
+    <line x1="286" y1="727" x2="286" y2="743" stroke="#143B61" stroke-width="3" stroke-linecap="round" />
+    <text x="286" y="774" fill="#143B61" font-size="26" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle">q⁻</text>
+    <line x1="426" y1="735" x2="442" y2="735" stroke="#143B61" stroke-width="3" stroke-linecap="round" />
+    <line x1="434" y1="727" x2="434" y2="743" stroke="#143B61" stroke-width="3" stroke-linecap="round" />
+    <text x="434" y="774" fill="#143B61" font-size="26" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle">q⁺</text>
+    <text x="265" y="682" fill="#EA8A43" font-size="31" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle">Ω⁻</text>
+    <text x="455" y="682" fill="#2E86BE" font-size="31" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle">Ω⁺</text>
+    <line x1="530" y1="735" x2="592" y2="735" stroke="#143B61" stroke-width="4" stroke-linecap="round" />
+    <circle cx="600" cy="735" r="5" fill="#143B61" stroke="none" />
+    <path d="M605,735 C638,711 654,670 690,662" stroke="#143B61" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-143B61)" />
+    <path d="M605,735 C638,765 654,823 686,829" stroke="#143B61" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-143B61)" />
+    <line x1="690" y1="710" x2="823" y2="710" stroke="#143B61" stroke-width="2.8" stroke-linecap="round" opacity="0.5" />
+    <rect x="708" y="650" width="30" height="60" rx="7" fill="#F2A35F" stroke="none" />
+    <rect x="772" y="620" width="30" height="90" rx="7" fill="#62AAD4" stroke="none" />
+    <text x="723" y="636" fill="#EA8A43" font-size="25" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">e⁻</text>
+    <text x="787" y="606" fill="#2E86BE" font-size="25" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">e⁺</text>
+    <text x="843" y="675" fill="#159B91" font-size="48" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="start" dominant-baseline="middle">H</text>
+    <text x="890" y="675" fill="#143B61" font-size="26" font-family="Times New Roman, STIX Two Math, serif" font-weight="400" font-style="normal" text-anchor="start" dominant-baseline="middle">=</text>
+    <text x="980" y="657" fill="#143B61" font-size="25" font-family="Times New Roman, STIX Two Math, serif" font-weight="400" font-style="italic" text-anchor="middle" dominant-baseline="middle">2e⁻e⁺</text>
+    <line x1="932" y1="675" x2="1028" y2="675" stroke="#143B61" stroke-width="2.4" stroke-linecap="round" />
+    <text x="980" y="695" fill="#143B61" font-size="25" font-family="Times New Roman, STIX Two Math, serif" font-weight="400" font-style="italic" text-anchor="middle" dominant-baseline="middle">e⁻ + e⁺</text>
+    <circle cx="763" cy="795" r="45" fill="white" stroke="#9DBACB" stroke-width="2.8" />
+    <line x1="763" y1="807" x2="738" y2="766" stroke="#EA8A43" stroke-width="4.8" stroke-linecap="round" marker-end="url(#arrow-EA8A43)" />
+    <line x1="763" y1="807" x2="790" y2="764" stroke="#2E86BE" stroke-width="4.8" stroke-linecap="round" marker-end="url(#arrow-2E86BE)" />
+    <path d="M753,792 A18,18 0 0 1 775,791" stroke="#159B91" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="763" cy="807" r="5" fill="#D4E0E7" stroke="none" />
+    <text x="735" y="853" fill="#EA8A43" font-size="22" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">g⁻</text>
+    <text x="791" y="853" fill="#2E86BE" font-size="22" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">g⁺</text>
+    <text x="843" y="790" fill="#159B91" font-size="48" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="start" dominant-baseline="middle">C</text>
+    <text x="890" y="790" fill="#143B61" font-size="26" font-family="Times New Roman, STIX Two Math, serif" font-weight="400" font-style="normal" text-anchor="start" dominant-baseline="middle">=</text>
+    <text x="920" y="790" fill="#143B61" font-size="24" font-family="Times New Roman, STIX Two Math, serif" font-weight="400" font-style="italic" text-anchor="start" dominant-baseline="middle">1 − cos(g⁺,g⁻)</text>
+    <text x="1195" y="735" fill="#143B61" font-size="38" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">sₜ</text>
+    <text x="1240" y="735" fill="#143B61" font-size="29" font-family="Times New Roman, STIX Two Math, serif" font-weight="400" font-style="normal" text-anchor="middle" dominant-baseline="middle">=</text>
+    <text x="1320" y="735" fill="#159B91" font-size="44" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">H × C</text>
+    <line x1="1395" y1="735" x2="1422" y2="735" stroke="#143B61" stroke-width="3.8" stroke-linecap="round" marker-end="url(#arrow-143B61)" />
+    <path d="M1456,660 H1440 V810 H1456" stroke="#9DBACB" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="1490" cy="677" r="28" fill="white" stroke="#9DBACB" stroke-width="2.5" />
+    <text x="1490" y="677" fill="#143B61" font-size="23" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">s₁</text>
+    <circle cx="1515" cy="737" r="28" fill="white" stroke="#9DBACB" stroke-width="2.5" />
+    <text x="1515" y="737" fill="#143B61" font-size="23" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">s₂</text>
+    <circle cx="1490" cy="797" r="28" fill="white" stroke="#9DBACB" stroke-width="2.5" />
+    <text x="1490" y="797" fill="#143B61" font-size="23" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">s₃</text>
+    <path d="M1519,677 C1552,677 1558,710 1575,724" stroke="#159B91" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M1545,737 L1575,737" stroke="#159B91" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M1519,797 C1552,797 1558,764 1575,750" stroke="#159B91" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="1605" cy="737" r="30" fill="#F3FAF8" stroke="#159B91" stroke-width="2.8" />
+    <text x="1605" y="737" fill="#159B91" font-size="21" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="normal" text-anchor="middle" dominant-baseline="middle">sum</text>
+    <line x1="1640" y1="737" x2="1660" y2="737" stroke="#159B91" stroke-width="3.6" stroke-linecap="round" marker-end="url(#arrow-159B91)" />
+    <circle cx="1710" cy="737" r="42" fill="#E2F3EF" stroke="#159B91" stroke-width="3" />
+    <text x="1710" y="737" fill="#159B91" font-size="42" font-family="Times New Roman, STIX Two Math, serif" font-weight="700" font-style="italic" text-anchor="middle" dominant-baseline="middle">S</text>
+  </g>
+</svg>

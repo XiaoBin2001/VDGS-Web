@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#285f82">
+  <title>VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification</title>
+  <meta name="description" content="VDGS estimates which Gaussians to split from the gradients on both sides of a virtual split. Compare four test views and see results on Mip-NeRF 360.">
+  <meta name="author" content="Xiaobin Deng, Changyu Diao, Min Li, Duanqing Xu">
+  <meta name="citation_title" content="VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification">
+  <meta name="citation_author" content="Xiaobin Deng">
+<meta name="citation_author" content="Changyu Diao">
+<meta name="citation_author" content="Min Li">
+<meta name="citation_author" content="Duanqing Xu">
+  <meta name="citation_conference_title" content="ICLR 2027">
+  <meta name="citation_abstract_html_url" content="https://openreview.net/forum?id=5kyGbB44F3">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification">
+  <meta property="og:description" content="VDGS estimates which Gaussians to split from the gradients on both sides of a virtual split. Compare four test views and see results on Mip-NeRF 360.">
+  <meta property="og:site_name" content="VDGS">
+  <meta property="og:locale" content="en_US">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-CN" href="zh.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="style.css?v=4da91d44c6">
+  <script src="app.js?v=55a297684e" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "name": "VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification", "description": "VDGS estimates which Gaussians to split from the gradients on both sides of a virtual split. Compare four test views and see results on Mip-NeRF 360.", "url": "https://openreview.net/forum?id=5kyGbB44F3", "author": [{"@type": "Person", "name": "Xiaobin Deng"}, {"@type": "Person", "name": "Changyu Diao"}, {"@type": "Person", "name": "Min Li"}, {"@type": "Person", "name": "Duanqing Xu"}], "isPartOf": {"@type": "CreativeWork", "name": "ICLR 2027"}}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="nav-shell">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">V</span>VDGS</a>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#insight">Insight</a>
+      <a href="#method">Method</a>
+      <a href="#visibility">Visibility</a>
+      <a href="#results">Results</a>
+      <a href="#ablations">Ablations</a>
+    </nav>
+    <a class="language-toggle" href="zh.html" lang="zh-CN" hreflang="zh-CN" aria-label="切换为中文">中文</a>
+  </div></header>
+  <main id="main">
+    <section id="overview" class="paper-overview shell">
+      <div class="paper-heading">
+        <p class="venue">ICLR 2027</p>
+        <h1><span>VDGS:</span> Improving Fidelity in Fast 3D Gaussian Splatting<br class="title-break"> Training via Virtual Densification</h1>
+        <p class="authors"><span>Xiaobin Deng</span> <span>Changyu Diao</span> <span>Min Li</span> <span>Duanqing Xu</span></p>
+        <div class="resource-buttons">
+          <a class="button primary" href="https://openreview.net/forum?id=5kyGbB44F3" target="_blank" rel="noopener">OpenReview <span aria-hidden="true">↗</span></a>
+          <a class="button" href="#results">Results <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="task-intro">
+        <h2>Which Gaussians should split?</h2>
+        <p>A split can help when pixels on the two sides repeatedly pull a Gaussian in different directions.</p>
+        <p class="highlight">On nine Mip-NeRF 360 scenes, VDGS averages <strong>27.95 dB</strong> PSNR in <strong>1.75 minutes</strong> per scene.</p>
+      </div>
+      <figure class="viewer" id="comparison" aria-label="Test-view comparison">
+        <div class="toolbar enhanced">
+          <div role="group" aria-label="Choose a scene" class="scenes">
+            <button type="button" data-scene="garden" data-size="1297 840" data-crop="402 35 101 81" data-note="Follow the mortar lines below the window. How far can you trace each row of bricks?" aria-pressed="true">Garden</button>
+            <button type="button" data-scene="room" data-size="1557 1038" data-crop="1236 371 125 100" data-note="Compare the markings on the yellow box and the edge of the shelf beneath it." aria-pressed="false">Room</button>
+            <button type="button" data-scene="train" data-size="980 545" data-crop="260 85 65 52" data-note="Compare the outlines of the trees on the hillside above the locomotive." aria-pressed="false">Train</button>
+            <button type="button" data-scene="playroom" data-size="1264 832" data-crop="1094 167 100 80" data-note="Follow the dark edge as it turns around the tip of the hanging object." aria-pressed="false">Playroom</button>
+          </div>
+          <label class="compare-method">Compare with <select id="baseline"><option value="FastGS">FastGS</option><option value="DashGS">DashGaussian</option><option value="MiniGS2">Mini-Splatting2</option><option value="SADGS">SAD-GS</option><option value="TamingGS">Taming-3DGS</option></select></label>
+        </div>
+        <div class="gallery">
+          <div class="panel location">
+            <strong>Full photograph</strong>
+            <div class="frame"><a id="open-full" href="assets/views/garden/location.png" target="_blank" rel="noopener" aria-label="Open the full ground truth in a new tab">
+              <img id="location" src="assets/views/garden/location.png" width="1297" height="840" fetchpriority="high" alt="Garden · Full view with the crop outlined in red">
+              <span id="crop-marker" style="left:30.99%;top:4.167%;width:7.79%;height:9.643%"></span>
+            </a></div>
+          </div>
+          <div class="panel truth"><strong>Reference crop</strong>
+            <div class="frame"><img id="truth" src="assets/views/garden/GT.png" width="101" height="81" alt="Garden · Ground truth · crop"></div>
+          </div>
+          <div class="panel"><strong id="baseline-title">FastGS</strong>
+            <div class="frame"><img id="other" src="assets/views/garden/FastGS.png" width="101" height="81" alt="Garden · FastGS · crop"></div>
+          </div>
+          <div class="panel ours"><strong>VDGS</strong>
+            <div class="frame"><img id="vdgs" src="assets/views/garden/VDGS.png" width="101" height="81" alt="Garden · VDGS · crop"></div>
+          </div>
+        </div>
+        <div class="viewer-reading">
+          <p aria-live="polite" aria-atomic="true"><strong id="scene-title">Garden</strong> · <span id="observation">Follow the mortar lines below the window. How far can you trace each row of bricks?</span></p>
+          <button type="button" class="text-button enhanced" id="open-lens" aria-haspopup="dialog">Compare with slider <span aria-hidden="true">↗</span></button>
+        </div>
+        <figcaption>
+          The red box marks the crop. All methods share the same test view, resolution and crop. Training budgets vary.
+          <a href="assets/figures/comparison.png" target="_blank" rel="noopener">Full comparison across four scenes ↗</a>
+        </figcaption>
+      </figure>
+      <dialog id="lens" aria-labelledby="lens-title">
+        <header><h3 id="lens-title">Compare crops</h3><form method="dialog"><button type="submit" class="close" aria-label="Close">×</button></form></header>
+        <div class="lens-labels"><strong id="left-label">FastGS</strong><strong>VDGS</strong></div>
+        <div class="wipe">
+          <img id="lens-right" src="assets/views/garden/VDGS.png" alt="VDGS" width="101" height="81">
+          <img id="lens-left" src="assets/views/garden/FastGS.png" alt="FastGS" width="101" height="81">
+          <span class="seam" aria-hidden="true"></span>
+          <input type="range" id="divider" min="0" max="100" value="50" aria-label="Position of comparison divider">
+        </div>
+        <div class="lens-foot"><label><input type="checkbox" id="show-truth"> Use ground truth on the left</label><small>Drag the line or use the arrow keys.</small></div>
+      </dialog>
+    </section>
+
+    <section id="insight" class="section soft-section"><div class="shell">
+      <div class="section-heading">
+        <p class="section-number">01 / Problem &amp; insight</p>
+        <h2>When is a split worth making?</h2>
+        <p class="section-lead">One Gaussian can cover both a window frame and a brick wall. Each pixel contributes a gradient, and pixels on different surfaces can pull in opposing directions.</p>
+      </div>
+      <figure>
+        <div class="examples">
+          <article>
+            <svg viewBox="186 76 570 166" role="img" aria-label="Mixed pixel responses lead to similar gradients on the two sides."><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg>
+            <h3>Both sides pull in a similar direction</h3>
+            <p>The pixel responses are mixed on both sides of the dashed line. After a split, the children would tend to move together.</p>
+          </article>
+          <article>
+            <svg viewBox="1046 76 570 166" role="img" aria-label="The proposed split separates two distinct groups of responses."><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg>
+            <h3>Each side pulls in a different direction</h3>
+            <p>The boundary separates the two groups of responses. Each child can move independently to fit the details on its side.</p>
+          </article>
+        </div>
+        <figcaption>Both examples have the same total gradient activity and the same long-axis split. Colors distinguish pixel responses. Dashed ellipses show the proposed children.</figcaption>
+      </figure>
+    </div></section>
+
+    <section id="method" class="section shell">
+      <div class="section-heading">
+        <p class="section-number">02 / Method</p>
+        <h2>Score the split before creating either child.</h2>
+        <p class="section-lead">Virtual Densification groups pixel gradients from the usual backward pass by where the children would be. This requires no temporary children or trial training.</p>
+      </div>
+      <figure class="method-figure">
+        <div class="diagram-wide"><svg viewBox="150 378 1610 290" role="img" aria-label="A virtual partition separates the pixel gradients. H and C give the per-view score, which is summed across views."><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg></div>
+        <div class="steps">
+          <article>
+            <div class="diagram-small"><svg viewBox="178 384 522 284" role="img" aria-label="Projected centers and the virtual boundary"><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg></div>
+            <h3><span>A</span>Assign pixels</h3>
+            <p>Project two proposed centers along the parent’s longest axis into the image. Assign each contributing pixel’s gradient to the nearer center.</p>
+          </article>
+          <article>
+            <div class="diagram-small"><svg viewBox="697 378 414 290" role="img" aria-label="Activity H and directional difference C"><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg></div>
+            <h3><span>B</span>Compare strength and direction</h3>
+            <p><i>H</i> is the harmonic mean of the two sides’ gradient activity. <i>C</i> grows with the angle between their net gradients. A high <i>H × C</i> requires both strong activity on each side and a large angle.</p>
+          </article>
+          <article>
+            <div class="diagram-small"><svg viewBox="1140 384 625 278" role="img" aria-label="Sum per-view scores"><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg></div>
+            <h3><span>C</span>Rank across views</h3>
+            <p>Sum each candidate’s scores over a window of training steps. Reserve slots for parents with unusually high demand, rank by the sum, then fill any unused slots by parent demand.</p>
+          </article>
+        </div>
+        <figcaption>A view scores zero if either side is inactive or has no defined net gradient direction. <a href="assets/figures/virtual-densification.svg" target="_blank" rel="noopener">Full diagram ↗</a></figcaption>
+      </figure>
+
+      <details class="score enhanced" id="score">
+        <summary>Try the score for one view <span aria-hidden="true">＋</span></summary>
+        <div class="score-content">
+          <div class="sliders">
+            <p>Total activity is fixed at 2. Start with an even split, then move the angle from 0° to 180° to see how disagreement changes the score.</p>
+            <label for="balance">Activity on each side <output id="balance-value" for="balance">50% / 50%</output></label>
+            <input id="balance" type="range" min="0" max="100" value="50">
+            <label for="angle">Angle between net gradients <output id="angle-value" for="angle">90°</output></label>
+            <input id="angle" type="range" min="0" max="180" value="90">
+          </div>
+          <div class="score-result">
+            <div class="gauges">
+              <div><span>H</span><meter id="h-meter" max="2" value="1" aria-label="H"></meter><output id="h-value" for="balance">1.00</output></div>
+              <div><span>C</span><meter id="c-meter" max="2" value="1" aria-label="C"></meter><output id="c-value" for="angle">1.00</output></div>
+              <div><span>s</span><meter id="s-meter" max="2" value="1" aria-label="s"></meter><output id="s-value" for="angle balance">1.00</output></div>
+            </div>
+            <p id="formula" aria-live="polite">s = H × C = 1.00</p>
+            <small>All bars use the same 0–2 scale. H peaks at 1 in this example.</small>
+          </div>
+        </div>
+      </details>
+    </section>
+
+
+    <section class="section soft-section" id="visibility"><div class="shell">
+      <div class="section-heading">
+        <p class="section-number">03 / Visibility frequency</p>
+        <h2>What does a mean over visible samples miss?</h2>
+        <p class="section-lead">Both Gaussians have one unit of activity whenever they are visible. Reduce B’s visible count from eight to two and watch when its total falls below A’s.</p>
+      </div>
+      <figure class="frequency">
+        <div class="frequency-demo">
+          <div class="track header">
+            <span>Parent</span><span>Ten training samples</span>
+            <span>Visible</span><span>Mean</span><span>Sum</span>
+          </div>
+          <div class="track" data-parent="A"><strong>A</strong>
+            <div class="samples" aria-hidden="true"><i class="seen"></i><i></i><i></i><i></i><i class="seen"></i><i></i><i></i><i class="seen"></i><i></i><i></i></div>
+            <span class="count">3/10</span><span>1</span><span class="sum">3</span>
+          </div>
+          <div class="track" data-parent="B"><strong>B</strong>
+            <div class="samples" aria-hidden="true"><i class="seen"></i><i class="seen"></i><i class="seen"></i><i class="seen"></i><i></i><i class="seen"></i><i class="seen"></i><i class="seen"></i><i></i><i class="seen"></i></div>
+            <span class="count">8/10</span><span>1</span><span class="sum">8</span>
+          </div>
+          <div class="demo-controls">
+            <div class="legend"><span class="active">Visible</span><span>Not visible</span></div>
+            <label for="sightings" class="enhanced">Visible samples for B <input type="range" min="1" max="10" value="8" id="sightings"><output for="sightings" id="count">8</output></label>
+          </div>
+        </div>
+        <figcaption>Each square represents one sample. A camera can appear more than once. The mean stays the same, but the sum also reflects how often the Gaussian was visible.</figcaption>
+      </figure>
+      <div class="reading-pair">
+        <article>
+          <h3>Which parents get evaluated?</h3>
+          <p>VDGS checks the mean absolute gradient activity of each parent (Parent ABS) when visible. If too many qualify, parents with more accumulated activity are more likely to be sampled.</p>
+        </article>
+        <article>
+          <h3>Does every visible sample count toward a split?</h3>
+          <p>A visible Gaussian may have activity on just one side. VDGS sums HC over the next window. A sample adds to the score only when both sides are active and their net gradients point in different directions.</p>
+        </article>
+      </div>
+      <p class="finding">Across nine Mip-NeRF 360 scenes, replacing a mean with a sum raised PSNR from <strong>27.40 to 27.62 dB</strong> for Parent ABS and from <strong>27.42 to 27.59 dB</strong> for HC.</p>
+      <div class="study-links"><a href="#scoring">Means and sums ↓</a><a href="#support">How FastGS and EAS use multiple views ↓</a><a href="#sampling">Probe frequency ↓</a></div>
+    </div></section>
+
+    <section id="results" class="section"><div class="shell">
+      <div class="section-heading">
+        <p class="section-number">04 / Results</p>
+        <h2>How much detail survives fast training?</h2>
+        <p class="section-lead">VDGS gains <strong>0.42 dB</strong> over FastGS at nearly the same training time. Among the seven systems, VDGS leads in PSNR and SSIM. SAD-GS is fastest and has the lowest LPIPS.</p>
+      </div>
+      <h3 class="study-heading">Mip-NeRF 360 · Nine scenes · RTX 4090</h3>
+      <div class="table-scroll" role="region" aria-label="Mip-NeRF 360 · Nine scenes · RTX 4090" tabindex="0">
+        <table aria-label="Mip-NeRF 360 · Nine scenes · RTX 4090" aria-describedby="conditions">
+          <thead><tr><th scope="col">Method</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">Time ↓ <small>(min)</small></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">3DGS-Accel</th><td>27.59</td><td>0.8168</td><td>0.2163</td><td>10.46</td></tr>
+            <tr><th scope="row">Taming-3DGS</th><td>27.37</td><td>0.7969</td><td>0.2583</td><td>3.99</td></tr>
+            <tr><th scope="row">DashGaussian</th><td>27.71</td><td>0.8175</td><td>0.2216</td><td>3.71</td></tr>
+            <tr><th scope="row">Mini-Splatting2</th><td>27.40</td><td>0.8213</td><td>0.2162</td><td>1.81</td></tr>
+            <tr><th scope="row">FastGS</th><td>27.53</td><td>0.7985</td><td>0.2620</td><td>1.73</td></tr>
+            <tr><th scope="row">SAD-GS</th><td>27.25</td><td>0.8214</td><td><strong>0.1988</strong></td><td>1.02</td></tr>
+            <tr class="ours"><th scope="row">VDGS</th><td><strong>27.95</strong></td><td><strong>0.8274</strong></td><td>0.2192</td><td>1.75</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note" id="conditions">All methods share the same test views and resolution. The nine scenes carry equal weight. Bold values mark the best quality in each column.</p>
+    </div></section>
+
+    <section id="ablations" class="section soft-section"><div class="shell">
+      <div class="section-heading">
+        <p class="section-number">05 / Ablations</p>
+        <h2>Which decisions improve a split?</h2>
+        <p class="section-lead">We hold the growth schedule and Gaussian budget fixed for each scene and disable GNS pruning to study which Gaussians get selected. The first three studies average the nine Mip-NeRF 360 scenes equally.</p>
+      </div>
+      <article class="study" id="decisions">
+        <h3 class="study-heading">Choosing which Gaussians to split under a fixed budget</h3>
+        <p>VDGS gains <strong>0.45 dB</strong> over direct AbsGS on nine Mip-NeRF 360 scenes. The difference reflects the combined effect of candidate selection, split scoring and slot allocation.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Choosing which Gaussians to split under a fixed budget">
+          <table aria-label="Choosing which Gaussians to split under a fixed budget" aria-describedby="decisions-note"><thead><tr><th scope="col">Method</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">Time ↓ <small>(min)</small></th></tr></thead>
+          <tbody>
+          <tr><th scope="row">SteepGS</th><td>26.16</td><td>0.7369</td><td>0.3297</td><td>2.86</td></tr>
+          <tr><th scope="row">3DGS</th><td>26.81</td><td>0.7561</td><td>0.3127</td><td>1.22</td></tr>
+          <tr><th scope="row">TamingGS criterion</th><td>27.33</td><td>0.7857</td><td>0.2772</td><td>1.58</td></tr>
+          <tr><th scope="row">AbsGS</th><td>27.22</td><td>0.7822</td><td>0.2830</td><td>1.29</td></tr>
+          <tr><th scope="row">EAS</th><td>27.52</td><td>0.8057</td><td>0.2455</td><td>1.52</td></tr>
+          <tr><th scope="row">FastGS gate</th><td>27.39</td><td>0.7899</td><td>0.2733</td><td>1.40</td></tr>
+          <tr class="ours"><th scope="row">VDGS</th><td><strong>27.67</strong></td><td><strong>0.8135</strong></td><td><strong>0.2398</strong></td><td>1.40</td></tr>
+          </tbody>
+          </table></div>
+        <p class="table-note" id="decisions-note">SteepGS uses its own split geometry. The other methods use long-axis splitting.</p>
+      </article>
+      <article class="study" id="scoring">
+        <h3 class="study-heading">Does it help to score the two sides separately?</h3>
+        <p>With the same nomination rule, we compare whole-parent statistics with two-sided HC. Mean HC gives the highest SSIM and lowest LPIPS. DCC leads mean HC by 0.01 dB in PSNR.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Does it help to score the two sides separately?">
+          <table aria-label="Does it help to score the two sides separately?" aria-describedby="scoring-note"><thead><tr><th scope="col">Score</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">Time ↓ <small>(min)</small></th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Parent ABS</th><td>27.40</td><td>0.7933</td><td>0.2679</td><td>1.34</td></tr>
+          <tr><th scope="row">GDAGS GCR</th><td>27.40</td><td>0.7940</td><td>0.2656</td><td>1.36</td></tr>
+          <tr><th scope="row">DC4GS DCC</th><td><strong>27.43</strong></td><td>0.7943</td><td>0.2662</td><td>1.37</td></tr>
+          <tr class="ours"><th scope="row">Mean HC</th><td>27.42</td><td><strong>0.7972</strong></td><td><strong>0.2621</strong></td><td>1.33</td></tr>
+          </tbody>
+          </table></div>
+        <p class="table-note" id="scoring-note">Parent scores average over visible samples. Mean HC uses only samples with activity and a defined direction on both sides.</p>
+      </article>
+      <article class="study" id="aggregation">
+        <h3 class="study-heading">Accumulating scores and allocating growth slots</h3>
+        <p>With protection and filling disabled, summing HC instead of averaging it reduces LPIPS from <strong>0.2621 to 0.2389</strong>. With both rules enabled for both scores, accumulated HC reduces LPIPS in all nine scenes relative to accumulated Parent ABS.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Accumulating scores and allocating growth slots">
+          <table aria-label="Accumulating scores and allocating growth slots" aria-describedby="aggregation-note"><thead><tr><th scope="col">Score</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">Time ↓ <small>(min)</small></th></tr></thead>
+          <tbody>
+          <tr class="group-row"><th colspan="5" scope="rowgroup">No protection or filling</th></tr>
+          <tr><th scope="row">Mean HC</th><td>27.42</td><td>0.7972</td><td>0.2621</td><td>1.33</td></tr>
+          <tr><th scope="row">Parent ABS sum</th><td><strong>27.62</strong></td><td>0.8128</td><td>0.2416</td><td>1.44</td></tr>
+          <tr><th scope="row">H sum</th><td>27.60</td><td>0.8127</td><td>0.2412</td><td>1.40</td></tr>
+          <tr><th scope="row">C sum</th><td>26.71</td><td>0.7904</td><td>0.2602</td><td>1.44</td></tr>
+          <tr class="ours"><th scope="row">HC sum</th><td>27.59</td><td><strong>0.8137</strong></td><td><strong>0.2389</strong></td><td>1.41</td></tr>
+          </tbody>
+          <tbody>
+          <tr class="group-row"><th colspan="5" scope="rowgroup">With demand protection and deficit filling</th></tr>
+          <tr><th scope="row">Parent ABS sum</th><td>27.63</td><td>0.8118</td><td>0.2431</td><td>1.43</td></tr>
+          <tr class="ours"><th scope="row">HC sum</th><td><strong>27.65</strong></td><td><strong>0.8134</strong></td><td><strong>0.2397</strong></td><td>1.40</td></tr>
+          </tbody>
+          </table></div>
+        <p class="table-note" id="aggregation-note">H measures activity on both sides and C measures directional disagreement. The last pair changes the ranking score while keeping protection and filling fixed.</p>
+      </article>
+      <article id="support" class="study">
+        <h3 class="study-heading">How do FastGS and EAS use multiple views?</h3>
+        <p>On Bicycle, we keep the number of scoring views at ten and vary EAS pixel weights and the FastGS threshold separately.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="How do FastGS and EAS use multiple views?">
+          <table aria-label="How do FastGS and EAS use multiple views?" aria-describedby="support-note"><thead><tr><th scope="col">Configuration</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">EAS · edge weights</th><td>25.12</td><td>0.7406</td><td>0.2692</td></tr>
+          <tr><th scope="row">EAS · uniform weights</th><td>25.05</td><td>0.7416</td><td>0.2642</td></tr>
+          </tbody>
+          <tbody>
+          <tr><th scope="row">Direct AbsGS</th><td>24.58</td><td>0.6938</td><td>0.3314</td></tr>
+          <tr><th scope="row">FastGS · threshold 0</th><td>24.64</td><td>0.7017</td><td>0.3236</td></tr>
+          <tr><th scope="row">FastGS · threshold 5</th><td>24.77</td><td>0.7067</td><td>0.3197</td></tr>
+          </tbody>
+          </table></div>
+        <div class="reading-pair" id="support-note">
+          <article><h3>How often a Gaussian contributes in EAS</h3>
+          <p>Uniform weights in edge-aware sampling (EAS) lower PSNR by 0.07 dB and slightly improve SSIM and LPIPS. Both the frequency and strength of contributions still affect the score.</p></article>
+          <article><h3>How many contributions pass the FastGS gate?</h3>
+          <p>FastGS counts contributions to high-error pixels. Raising the threshold from 0 to 5 requires at least 60 contributions across ten views instead of 10. All three quality metrics improve here.</p></article>
+        </div>
+        <p class="table-note">Both comparisons use a 600K Gaussian cap and the same 25 test views.</p>
+      </article>
+      <article class="study" id="sampling">
+        <h3 class="study-heading">How often should VDGS evaluate a split?</h3>
+        <p>A probe is one chance to observe a Gaussian. In a 100-step window, probing every fifth step instead of every second step cuts the count <strong>from 50 to 20</strong>. VDGS PSNR changes from 28.04 to 28.02 dB.</p>
+        <div class="schedule">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="How often should VDGS evaluate a split?">
+          <table aria-describedby="sampling-note"><caption>Full VDGS</caption><thead><tr><th scope="col">Window / stride</th><th scope="col">Probes</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">100 / 2</th><td>50</td><td>28.04</td><td>0.8250</td><td>0.2042</td></tr>
+          <tr><th scope="row">50 / 2</th><td>25</td><td>28.00</td><td>0.8247</td><td>0.2043</td></tr>
+          <tr><th scope="row">50 / 1</th><td>50</td><td>28.03</td><td>0.8249</td><td>0.2041</td></tr>
+          <tr><th scope="row">100 / 5</th><td>20</td><td>28.02</td><td>0.8242</td><td>0.2050</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="How often should VDGS evaluate a split?">
+          <table aria-describedby="sampling-note"><caption>Accumulated Parent ABS</caption><thead><tr><th scope="col">Window / stride</th><th scope="col">Probes</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">100 / 2</th><td>50</td><td>27.98</td><td>0.8218</td><td>0.2091</td></tr>
+          <tr><th scope="row">50 / 2</th><td>25</td><td>28.04</td><td>0.8219</td><td>0.2093</td></tr>
+          <tr><th scope="row">50 / 1</th><td>50</td><td>28.03</td><td>0.8222</td><td>0.2089</td></tr>
+          <tr><th scope="row">100 / 5</th><td>20</td><td>28.02</td><td>0.8204</td><td>0.2115</td></tr>
+          </tbody>
+          </table></div>
+        </div>
+        <p class="table-note" id="sampling-note">Equal-weight means over Bicycle, Stump and Kitchen. Window and stride are in training steps. The structure updates every 100 steps.</p>
+      </article>
+    </div></section>
+  </main>
+
+  <footer class="site-footer shell" id="paper">
+    <div><a class="brand" href="#overview">VDGS</a><p>VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification<br>Xiaobin Deng, Changyu Diao, Min Li, Duanqing Xu · ICLR 2027</p></div>
+    <div class="footer-links">
+      <a href="https://openreview.net/forum?id=5kyGbB44F3" target="_blank" rel="noopener">OpenReview ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

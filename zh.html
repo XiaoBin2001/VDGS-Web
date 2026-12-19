@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#285f82">
+  <title>VDGS：用虚拟致密化提升快速 3D 高斯泼溅训练的重建质量</title>
+  <meta name="description" content="VDGS 利用虚拟分裂两侧的像素梯度，判断哪些高斯值得分裂。页面展示四个测试视角的细节对照，以及 Mip-NeRF 360 上的主表结果。">
+  <meta name="author" content="Xiaobin Deng, Changyu Diao, Min Li, Duanqing Xu">
+  <meta name="citation_title" content="VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification">
+  <meta name="citation_author" content="Xiaobin Deng">
+<meta name="citation_author" content="Changyu Diao">
+<meta name="citation_author" content="Min Li">
+<meta name="citation_author" content="Duanqing Xu">
+  <meta name="citation_conference_title" content="ICLR 2027">
+  <meta name="citation_abstract_html_url" content="https://openreview.net/forum?id=5kyGbB44F3">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="VDGS：用虚拟致密化提升快速 3D 高斯泼溅训练的重建质量">
+  <meta property="og:description" content="VDGS 利用虚拟分裂两侧的像素梯度，判断哪些高斯值得分裂。页面展示四个测试视角的细节对照，以及 Mip-NeRF 360 上的主表结果。">
+  <meta property="og:site_name" content="VDGS">
+  <meta property="og:locale" content="zh_CN">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-CN" href="zh.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="style.css?v=4da91d44c6">
+  <script src="app.js?v=55a297684e" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "name": "VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification", "description": "VDGS 利用虚拟分裂两侧的像素梯度，判断哪些高斯值得分裂。页面展示四个测试视角的细节对照，以及 Mip-NeRF 360 上的主表结果。", "url": "https://openreview.net/forum?id=5kyGbB44F3", "author": [{"@type": "Person", "name": "Xiaobin Deng"}, {"@type": "Person", "name": "Changyu Diao"}, {"@type": "Person", "name": "Min Li"}, {"@type": "Person", "name": "Duanqing Xu"}], "isPartOf": {"@type": "CreativeWork", "name": "ICLR 2027"}}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至正文</a>
+  <header class="site-header"><div class="nav-shell">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">V</span>VDGS</a>
+    <nav aria-label="章节导航">
+      <a href="#overview">封面</a>
+      <a href="#insight">问题与洞见</a>
+      <a href="#method">方法</a>
+      <a href="#visibility">可见频率</a>
+      <a href="#results">效果</a>
+      <a href="#ablations">消融</a>
+    </nav>
+    <a class="language-toggle" href="index.html" lang="en" hreflang="en" aria-label="Switch to English">English</a>
+  </div></header>
+  <main id="main">
+    <section id="overview" class="paper-overview shell">
+      <div class="paper-heading">
+        <p class="venue">ICLR 2027</p>
+        <h1><span>VDGS：</span>用虚拟致密化<br class="short-break">提升快速 3D 高斯泼溅<br class="short-break">训练的重建质量</h1>
+        <p class="authors"><span>Xiaobin Deng</span> <span>Changyu Diao</span> <span>Min Li</span> <span>Duanqing Xu</span></p>
+        <div class="resource-buttons">
+          <a class="button primary" href="https://openreview.net/forum?id=5kyGbB44F3" target="_blank" rel="noopener">OpenReview <span aria-hidden="true">↗</span></a>
+          <a class="button" href="#results">实验结果 <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="task-intro">
+        <h2>哪些高斯值得分裂？</h2>
+        <p>当两侧的像素反复要求一个高斯往不同方向移动时，把它分开就更有价值。</p>
+        <p class="highlight">Mip-NeRF 360 九景平均 PSNR 为 <strong>27.95 dB</strong>，每景训练 <strong>1.75 分钟</strong>。</p>
+      </div>
+      <figure class="viewer" id="comparison" aria-label="测试视角对比">
+        <div class="toolbar enhanced">
+          <div role="group" aria-label="切换场景" class="scenes">
+            <button type="button" data-scene="garden" data-size="1297 840" data-crop="402 35 101 81" data-note="沿窗台下方的砖缝看，哪些横线能连续穿过墙面？" aria-pressed="true">Garden</button>
+            <button type="button" data-scene="room" data-size="1557 1038" data-crop="1236 371 125 100" data-note="留意黄色包装盒上的图案和下方搁板的边缘。" aria-pressed="false">Room</button>
+            <button type="button" data-scene="train" data-size="980 545" data-crop="260 85 65 52" data-note="看车头上方的山坡，比较相邻树冠的轮廓。" aria-pressed="false">Train</button>
+            <button type="button" data-scene="playroom" data-size="1264 832" data-crop="1094 167 100 80" data-note="沿悬挂物下端的深色边缘看，留意轮廓转折处。" aria-pressed="false">Playroom</button>
+          </div>
+          <label class="compare-method">对比方法 <select id="baseline"><option value="FastGS">FastGS</option><option value="DashGS">DashGaussian</option><option value="MiniGS2">Mini-Splatting2</option><option value="SADGS">SAD-GS</option><option value="TamingGS">Taming-3DGS</option></select></label>
+        </div>
+        <div class="gallery">
+          <div class="panel location">
+            <strong>实拍全图</strong>
+            <div class="frame"><a id="open-full" href="assets/views/garden/location.png" target="_blank" rel="noopener" aria-label="在新标签页打开完整真值图">
+              <img id="location" src="assets/views/garden/location.png" width="1297" height="840" fetchpriority="high" alt="Garden · 红框标出局部放大区域">
+              <span id="crop-marker" style="left:30.99%;top:4.167%;width:7.79%;height:9.643%"></span>
+            </a></div>
+          </div>
+          <div class="panel truth"><strong>实拍局部</strong>
+            <div class="frame"><img id="truth" src="assets/views/garden/GT.png" width="101" height="81" alt="Garden · 真值 · 局部"></div>
+          </div>
+          <div class="panel"><strong id="baseline-title">FastGS</strong>
+            <div class="frame"><img id="other" src="assets/views/garden/FastGS.png" width="101" height="81" alt="Garden · FastGS · 局部"></div>
+          </div>
+          <div class="panel ours"><strong>VDGS</strong>
+            <div class="frame"><img id="vdgs" src="assets/views/garden/VDGS.png" width="101" height="81" alt="Garden · VDGS · 局部"></div>
+          </div>
+        </div>
+        <div class="viewer-reading">
+          <p aria-live="polite" aria-atomic="true"><strong id="scene-title">Garden</strong> · <span id="observation">沿窗台下方的砖缝看，哪些横线能连续穿过墙面？</span></p>
+          <button type="button" class="text-button enhanced" id="open-lens" aria-haspopup="dialog">滑动对比细节 <span aria-hidden="true">↗</span></button>
+        </div>
+        <figcaption>
+          红框标出放大区域。各方法使用相同的视角、分辨率和裁剪范围，训练预算各不相同。
+          <a href="assets/figures/comparison.png" target="_blank" rel="noopener">查看四个场景的全部对照 ↗</a>
+        </figcaption>
+      </figure>
+      <dialog id="lens" aria-labelledby="lens-title">
+        <header><h3 id="lens-title">局部对比</h3><form method="dialog"><button type="submit" class="close" aria-label="关闭">×</button></form></header>
+        <div class="lens-labels"><strong id="left-label">FastGS</strong><strong>VDGS</strong></div>
+        <div class="wipe">
+          <img id="lens-right" src="assets/views/garden/VDGS.png" alt="VDGS" width="101" height="81">
+          <img id="lens-left" src="assets/views/garden/FastGS.png" alt="FastGS" width="101" height="81">
+          <span class="seam" aria-hidden="true"></span>
+          <input type="range" id="divider" min="0" max="100" value="50" aria-label="移动对比滑块">
+        </div>
+        <div class="lens-foot"><label><input type="checkbox" id="show-truth"> 左侧切换为真值</label><small>拖动分隔线或使用方向键。</small></div>
+      </dialog>
+    </section>
+
+    <section id="insight" class="section soft-section"><div class="shell">
+      <div class="section-heading">
+        <p class="section-number">01 / 问题与洞见</p>
+        <h2>梯度一样强，为什么有的高斯更值得分裂？</h2>
+        <p class="section-lead">一个高斯可能同时覆盖窗框和砖墙。像素梯度能告诉我们它该往哪里移动，但不同像素给出的方向可能互相抵消。</p>
+      </div>
+      <figure>
+        <div class="examples">
+          <article>
+            <svg viewBox="186 76 570 166" role="img" aria-label="像素响应相互交错，分裂两侧的梯度方向相近。"><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg>
+            <h3>两侧的梯度方向相近</h3>
+            <p>不同方向的信号混在一起。沿虚线分开后，两侧的净梯度仍然相似，两个子高斯很可能一起移动。</p>
+          </article>
+          <article>
+            <svg viewBox="1046 76 570 166" role="img" aria-label="沿长轴分裂后，两种不同的响应落在分界线两侧。"><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg>
+            <h3>两侧的梯度方向不同</h3>
+            <p>虚线把两组信号分开了。分裂后，两个子高斯可以各自移动，分别拟合两侧的细节。</p>
+          </article>
+        </div>
+        <figcaption>两个例子的整体梯度强度相同，分裂都沿长轴进行。颜色表示不同的像素响应，虚线椭圆表示拟生成的子高斯。</figcaption>
+      </figure>
+    </div></section>
+
+    <section id="method" class="section shell">
+      <div class="section-heading">
+        <p class="section-number">02 / 方法</p>
+        <h2>在创建子高斯之前，先估计分裂的价值。</h2>
+        <p class="section-lead">虚拟致密化沿用训练中已有的反向传播。它把像素梯度按拟分裂的位置分成两组，不需要临时创建子高斯或额外试训。</p>
+      </div>
+      <figure class="method-figure">
+        <div class="diagram-wide"><svg viewBox="150 378 1610 290" role="img" aria-label="根据虚拟分区统计两侧的梯度，计算 H 和 C，再将各视角得分累加。"><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg></div>
+        <div class="steps">
+          <article>
+            <div class="diagram-small"><svg viewBox="178 384 522 284" role="img" aria-label="投影中心与虚拟分界线"><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg></div>
+            <h3><span>A</span>划分两侧</h3>
+            <p>在父高斯的长轴上选定两个子中心，投影到图像上。每个参与渲染的像素都把梯度贡献给较近的一侧。</p>
+          </article>
+          <article>
+            <div class="diagram-small"><svg viewBox="697 378 414 290" role="img" aria-label="双侧活跃度 H 与方向差异 C"><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg></div>
+            <h3><span>B</span>比较强度和方向</h3>
+            <p><i>H</i> 是两侧梯度活跃度的调和平均值。<i>C</i> 随两侧净梯度的夹角增大而增大。两侧都活跃且方向分歧大时，得分 <i>H × C</i> 才高。</p>
+          </article>
+          <article>
+            <div class="diagram-small"><svg viewBox="1140 384 625 278" role="img" aria-label="累加各视角得分"><image href="assets/figures/virtual-densification.svg" width="1800" height="680"/></svg></div>
+            <h3><span>C</span>跨视角排序</h3>
+            <p>在一个评分窗口内，累加每个候选在各视角的得分。VDGS 先保留调整需求特别强的候选，再按累计分排序。还有名额时，按父高斯的调整需求补足。</p>
+          </article>
+        </div>
+        <figcaption>如果只有一侧活跃，或任一侧的净梯度方向无法确定，该次得分为零。 <a href="assets/figures/virtual-densification.svg" target="_blank" rel="noopener">查看完整示意图 ↗</a></figcaption>
+      </figure>
+
+      <details class="score enhanced" id="score">
+        <summary>试算一次分裂的得分 <span aria-hidden="true">＋</span></summary>
+        <div class="score-content">
+          <div class="sliders">
+            <p>固定总活跃度为 2。先让两侧各占一半，再把夹角从 0° 调到 180°，观察方向分歧如何改变得分。</p>
+            <label for="balance">两侧活跃度占比 <output id="balance-value" for="balance">50% / 50%</output></label>
+            <input id="balance" type="range" min="0" max="100" value="50">
+            <label for="angle">两侧净梯度夹角 <output id="angle-value" for="angle">90°</output></label>
+            <input id="angle" type="range" min="0" max="180" value="90">
+          </div>
+          <div class="score-result">
+            <div class="gauges">
+              <div><span>H</span><meter id="h-meter" max="2" value="1" aria-label="H"></meter><output id="h-value" for="balance">1.00</output></div>
+              <div><span>C</span><meter id="c-meter" max="2" value="1" aria-label="C"></meter><output id="c-value" for="angle">1.00</output></div>
+              <div><span>s</span><meter id="s-meter" max="2" value="1" aria-label="s"></meter><output id="s-value" for="angle balance">1.00</output></div>
+            </div>
+            <p id="formula" aria-live="polite">s = H × C = 1.00</p>
+            <small>三条共用 0 到 2 的刻度。此例中 H 最高为 1。</small>
+          </div>
+        </div>
+      </details>
+    </section>
+
+
+    <section class="section soft-section" id="visibility"><div class="shell">
+      <div class="section-heading">
+        <p class="section-number">03 / 可见频率</p>
+        <h2>只在看得见时取平均，会漏掉什么？</h2>
+        <p class="section-lead">两个高斯每次可见时的活跃度都是 1。把 B 的可见次数从 8 次调到 2 次，看看它和 A 的排名何时互换。</p>
+      </div>
+      <figure class="frequency">
+        <div class="frequency-demo">
+          <div class="track header">
+            <span>父高斯</span><span>十次训练采样</span>
+            <span>可见</span><span>均值</span><span>累积</span>
+          </div>
+          <div class="track" data-parent="A"><strong>A</strong>
+            <div class="samples" aria-hidden="true"><i class="seen"></i><i></i><i></i><i></i><i class="seen"></i><i></i><i></i><i class="seen"></i><i></i><i></i></div>
+            <span class="count">3/10</span><span>1</span><span class="sum">3</span>
+          </div>
+          <div class="track" data-parent="B"><strong>B</strong>
+            <div class="samples" aria-hidden="true"><i class="seen"></i><i class="seen"></i><i class="seen"></i><i class="seen"></i><i></i><i class="seen"></i><i class="seen"></i><i class="seen"></i><i></i><i class="seen"></i></div>
+            <span class="count">8/10</span><span>1</span><span class="sum">8</span>
+          </div>
+          <div class="demo-controls">
+            <div class="legend"><span class="active">可见</span><span>不可见</span></div>
+            <label for="sightings" class="enhanced">B 的可见次数 <input type="range" min="1" max="10" value="8" id="sightings"><output for="sightings" id="count">8</output></label>
+          </div>
+        </div>
+        <figcaption>每格代表一次采样，同一相机可以重复出现。两者的可见均值始终相同，但累计活跃度还取决于可见次数。</figcaption>
+      </figure>
+      <div class="reading-pair">
+        <article>
+          <h3>哪些高斯进入候选池？</h3>
+          <p>先对每个父高斯的绝对梯度活跃度（Parent ABS）取可见均值，筛出需要调整的高斯。若候选太多，累计活跃度越高，入选概率就越大。</p>
+        </article>
+        <article>
+          <h3>可见一次，就能得分吗？</h3>
+          <p>高斯可见时，可能只有一侧需要调整。VDGS 在下一个窗口累加双侧得分 HC，只有两侧都活跃且净梯度方向不同的采样才会增加总分。</p>
+        </article>
+      </div>
+      <p class="finding">在 Mip-NeRF 360 九景上，从均值改为累加后，Parent ABS 的平均 PSNR 从 <strong>27.40 升至 27.62 dB</strong>，HC 从 <strong>27.42 升至 27.59 dB</strong>。</p>
+      <div class="study-links"><a href="#scoring">均值与累积对比 ↓</a><a href="#support">FastGS 和 EAS 的多视角评分 ↓</a><a href="#sampling">探测频率实验 ↓</a></div>
+    </div></section>
+
+    <section id="results" class="section"><div class="shell">
+      <div class="section-heading">
+        <p class="section-number">04 / 效果</p>
+        <h2>相近的训练时间，重建质量如何？</h2>
+        <p class="section-lead">VDGS 和 FastGS 的训练用时接近，VDGS 的 PSNR 高 <strong>0.42 dB</strong>。在七种方法中，VDGS 的 PSNR 和 SSIM 最高，SAD-GS 训练最快、LPIPS 最低。</p>
+      </div>
+      <h3 class="study-heading">Mip-NeRF 360 · 九个场景 · RTX 4090</h3>
+      <div class="table-scroll" role="region" aria-label="Mip-NeRF 360 · 九个场景 · RTX 4090" tabindex="0">
+        <table aria-label="Mip-NeRF 360 · 九个场景 · RTX 4090" aria-describedby="conditions">
+          <thead><tr><th scope="col">方法</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">时间 ↓ <small>（分钟）</small></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">3DGS-Accel</th><td>27.59</td><td>0.8168</td><td>0.2163</td><td>10.46</td></tr>
+            <tr><th scope="row">Taming-3DGS</th><td>27.37</td><td>0.7969</td><td>0.2583</td><td>3.99</td></tr>
+            <tr><th scope="row">DashGaussian</th><td>27.71</td><td>0.8175</td><td>0.2216</td><td>3.71</td></tr>
+            <tr><th scope="row">Mini-Splatting2</th><td>27.40</td><td>0.8213</td><td>0.2162</td><td>1.81</td></tr>
+            <tr><th scope="row">FastGS</th><td>27.53</td><td>0.7985</td><td>0.2620</td><td>1.73</td></tr>
+            <tr><th scope="row">SAD-GS</th><td>27.25</td><td>0.8214</td><td><strong>0.1988</strong></td><td>1.02</td></tr>
+            <tr class="ours"><th scope="row">VDGS</th><td><strong>27.95</strong></td><td><strong>0.8274</strong></td><td>0.2192</td><td>1.75</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note" id="conditions">各方法使用相同的测试视角和分辨率。九个场景等权平均，粗体标出各项画质指标的最优值。</p>
+    </div></section>
+
+    <section id="ablations" class="section soft-section"><div class="shell">
+      <div class="section-heading">
+        <p class="section-number">05 / 消融实验</p>
+        <h2>哪些选择影响分裂效果？</h2>
+        <p class="section-lead">固定每景的高斯上限和增长日程，分别考察候选筛选、分裂评分和名额分配。消融实验关闭 GNS 剪枝。前三组实验对 Mip-NeRF 360 九景等权平均。</p>
+      </div>
+      <article class="study" id="decisions">
+        <h3 class="study-heading">在相同预算下选择分裂对象</h3>
+        <p>在 Mip-NeRF 360 九个场景上，VDGS 比直接使用 AbsGS 平均高 <strong>0.45 dB</strong>。这项对照同时改变了候选筛选、分裂评分和名额分配。</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="在相同预算下选择分裂对象">
+          <table aria-label="在相同预算下选择分裂对象" aria-describedby="decisions-note"><thead><tr><th scope="col">方法</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">时间 ↓ <small>（分钟）</small></th></tr></thead>
+          <tbody>
+          <tr><th scope="row">SteepGS</th><td>26.16</td><td>0.7369</td><td>0.3297</td><td>2.86</td></tr>
+          <tr><th scope="row">3DGS</th><td>26.81</td><td>0.7561</td><td>0.3127</td><td>1.22</td></tr>
+          <tr><th scope="row">TamingGS 判据</th><td>27.33</td><td>0.7857</td><td>0.2772</td><td>1.58</td></tr>
+          <tr><th scope="row">AbsGS</th><td>27.22</td><td>0.7822</td><td>0.2830</td><td>1.29</td></tr>
+          <tr><th scope="row">EAS</th><td>27.52</td><td>0.8057</td><td>0.2455</td><td>1.52</td></tr>
+          <tr><th scope="row">FastGS 门控</th><td>27.39</td><td>0.7899</td><td>0.2733</td><td>1.40</td></tr>
+          <tr class="ours"><th scope="row">VDGS</th><td><strong>27.67</strong></td><td><strong>0.8135</strong></td><td><strong>0.2398</strong></td><td>1.40</td></tr>
+          </tbody>
+          </table></div>
+        <p class="table-note" id="decisions-note">SteepGS 沿用自身的分裂方式，其余方法沿长轴分裂。</p>
+      </article>
+      <article class="study" id="scoring">
+        <h3 class="study-heading">对整个高斯评分，还是分两侧评分？</h3>
+        <p>固定候选提名流程，分别用整个父高斯的统计量和分裂两侧的梯度评分。HC 均值的 SSIM 最高、LPIPS 最低，DCC 的 PSNR 比它高 0.01 dB。</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="对整个高斯评分，还是分两侧评分？">
+          <table aria-label="对整个高斯评分，还是分两侧评分？" aria-describedby="scoring-note"><thead><tr><th scope="col">评分</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">时间 ↓ <small>（分钟）</small></th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Parent ABS</th><td>27.40</td><td>0.7933</td><td>0.2679</td><td>1.34</td></tr>
+          <tr><th scope="row">GDAGS GCR</th><td>27.40</td><td>0.7940</td><td>0.2656</td><td>1.36</td></tr>
+          <tr><th scope="row">DC4GS DCC</th><td><strong>27.43</strong></td><td>0.7943</td><td>0.2662</td><td>1.37</td></tr>
+          <tr class="ours"><th scope="row">HC 均值</th><td>27.42</td><td><strong>0.7972</strong></td><td><strong>0.2621</strong></td><td>1.33</td></tr>
+          </tbody>
+          </table></div>
+        <p class="table-note" id="scoring-note">父级评分对所有可见采样取均值。HC 只对两侧都活跃且方向可确定的采样取均值。</p>
+      </article>
+      <article class="study" id="aggregation">
+        <h3 class="study-heading">跨视角累积与名额分配</h3>
+        <p>关闭需求保护和补位时，把 HC 从均值改为累积，LPIPS 从 <strong>0.2621 降至 0.2389</strong>。启用相同的两项规则后，累计 HC 相比累计 Parent ABS 在九个场景中都降低了 LPIPS。</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="跨视角累积与名额分配">
+          <table aria-label="跨视角累积与名额分配" aria-describedby="aggregation-note"><thead><tr><th scope="col">评分</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">时间 ↓ <small>（分钟）</small></th></tr></thead>
+          <tbody>
+          <tr class="group-row"><th colspan="5" scope="rowgroup">不启用保护与补位</th></tr>
+          <tr><th scope="row">HC 均值</th><td>27.42</td><td>0.7972</td><td>0.2621</td><td>1.33</td></tr>
+          <tr><th scope="row">累计 Parent ABS</th><td><strong>27.62</strong></td><td>0.8128</td><td>0.2416</td><td>1.44</td></tr>
+          <tr><th scope="row">累计 H</th><td>27.60</td><td>0.8127</td><td>0.2412</td><td>1.40</td></tr>
+          <tr><th scope="row">累计 C</th><td>26.71</td><td>0.7904</td><td>0.2602</td><td>1.44</td></tr>
+          <tr class="ours"><th scope="row">累计 HC</th><td>27.59</td><td><strong>0.8137</strong></td><td><strong>0.2389</strong></td><td>1.41</td></tr>
+          </tbody>
+          <tbody>
+          <tr class="group-row"><th colspan="5" scope="rowgroup">同时启用需求保护和缺额补位</th></tr>
+          <tr><th scope="row">累计 Parent ABS</th><td>27.63</td><td>0.8118</td><td>0.2431</td><td>1.43</td></tr>
+          <tr class="ours"><th scope="row">累计 HC</th><td><strong>27.65</strong></td><td><strong>0.8134</strong></td><td><strong>0.2397</strong></td><td>1.40</td></tr>
+          </tbody>
+          </table></div>
+        <p class="table-note" id="aggregation-note">H 衡量双侧活跃度，C 衡量方向差异。最后两行使用相同的保护和补位规则，只替换排序依据。</p>
+      </article>
+      <article id="support" class="study">
+        <h3 class="study-heading">FastGS 和 EAS 怎样利用多个视角？</h3>
+        <p>在 Bicycle 上，两种方法都用 10 个视角评分。我们分别改变 EAS 的像素权重和 FastGS 的门槛。</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="FastGS 和 EAS 怎样利用多个视角？">
+          <table aria-label="FastGS 和 EAS 怎样利用多个视角？" aria-describedby="support-note"><thead><tr><th scope="col">设置</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">EAS · 边缘权重</th><td>25.12</td><td>0.7406</td><td>0.2692</td></tr>
+          <tr><th scope="row">EAS · 统一权重</th><td>25.05</td><td>0.7416</td><td>0.2642</td></tr>
+          </tbody>
+          <tbody>
+          <tr><th scope="row">直接 AbsGS</th><td>24.58</td><td>0.6938</td><td>0.3314</td></tr>
+          <tr><th scope="row">FastGS · 门槛 0</th><td>24.64</td><td>0.7017</td><td>0.3236</td></tr>
+          <tr><th scope="row">FastGS · 门槛 5</th><td>24.77</td><td>0.7067</td><td>0.3197</td></tr>
+          </tbody>
+          </table></div>
+        <div class="reading-pair" id="support-note">
+          <article><h3>EAS 如何体现贡献频率？</h3>
+          <p>边缘感知采样（EAS）改用统一像素权重后，PSNR 下降 0.07 dB，SSIM 和 LPIPS 略有改善。评分仍取决于高斯贡献的频率和强度。</p></article>
+          <article><h3>FastGS 的门槛筛掉了什么？</h3>
+          <p>FastGS 统计高斯对高误差像素的贡献次数。门槛从 0 提到 5 时，10 个视角所需的总次数从 10 增至 60，三项画质指标均改善。</p></article>
+        </div>
+        <p class="table-note">两组对照使用相同的 60 万高斯上限和 25 个测试视角。</p>
+      </article>
+      <article class="study" id="sampling">
+        <h3 class="study-heading">多久评估一次候选分裂？</h3>
+        <p>探测次数是评分机会的数量。每次探测时，某个高斯未必可见。固定 100 步窗口，把间隔从 2 步延长到 5 步，探测次数从 <strong>50 减到 20</strong>，VDGS 的平均 PSNR 从 28.04 变为 28.02 dB。</p>
+        <div class="schedule">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="多久评估一次候选分裂？">
+          <table aria-describedby="sampling-note"><caption>完整 VDGS</caption><thead><tr><th scope="col">窗口 / 间隔</th><th scope="col">探测次数</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">100 / 2</th><td>50</td><td>28.04</td><td>0.8250</td><td>0.2042</td></tr>
+          <tr><th scope="row">50 / 2</th><td>25</td><td>28.00</td><td>0.8247</td><td>0.2043</td></tr>
+          <tr><th scope="row">50 / 1</th><td>50</td><td>28.03</td><td>0.8249</td><td>0.2041</td></tr>
+          <tr><th scope="row">100 / 5</th><td>20</td><td>28.02</td><td>0.8242</td><td>0.2050</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="多久评估一次候选分裂？">
+          <table aria-describedby="sampling-note"><caption>累计 Parent ABS</caption><thead><tr><th scope="col">窗口 / 间隔</th><th scope="col">探测次数</th><th scope="col">PSNR ↑ <small>(dB)</small></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">100 / 2</th><td>50</td><td>27.98</td><td>0.8218</td><td>0.2091</td></tr>
+          <tr><th scope="row">50 / 2</th><td>25</td><td>28.04</td><td>0.8219</td><td>0.2093</td></tr>
+          <tr><th scope="row">50 / 1</th><td>50</td><td>28.03</td><td>0.8222</td><td>0.2089</td></tr>
+          <tr><th scope="row">100 / 5</th><td>20</td><td>28.02</td><td>0.8204</td><td>0.2115</td></tr>
+          </tbody>
+          </table></div>
+        </div>
+        <p class="table-note" id="sampling-note">Bicycle、Stump 和 Kitchen 三景等权平均。窗口和间隔均以训练步计，结构每 100 步更新一次。</p>
+      </article>
+    </div></section>
+  </main>
+
+  <footer class="site-footer shell" id="paper">
+    <div><a class="brand" href="#overview">VDGS</a><p>VDGS: Improving Fidelity in Fast 3D Gaussian Splatting Training via Virtual Densification<br>Xiaobin Deng, Changyu Diao, Min Li, Duanqing Xu · ICLR 2027</p></div>
+    <div class="footer-links">
+      <a href="https://openreview.net/forum?id=5kyGbB44F3" target="_blank" rel="noopener">OpenReview ↗</a>
+    </div>
+  </footer>
+</body>
+</html>
